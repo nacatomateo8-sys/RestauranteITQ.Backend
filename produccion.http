@@ -1,0 +1,29 @@
+@host = https://TU-API.up.railway.app
+
+### 1. ¿Responde? (público)
+GET {{host}}/platos
+
+### 2. Login del administrador
+# @name admin
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{ "correo": "admin@itq.ec", "password": "UNA-CLAVE-FUERTE" }
+
+### 3. QR de la mesa 1
+GET {{host}}/mesas/1/qr
+Authorization: Bearer {{admin.response.body.$.token}}
+
+### 4. Registrar mesero
+POST {{host}}/auth/registro
+Authorization: Bearer {{admin.response.body.$.token}}
+Content-Type: application/json
+
+{ "nombre": "Mesero", "correo": "mesero@itq.ec", "password": "Mesero12345", "rol": "Mesero" }
+
+### 5. Registrar cocina
+POST {{host}}/auth/registro
+Authorization: Bearer {{admin.response.body.$.token}}
+Content-Type: application/json
+
+{ "nombre": "Cocina", "correo": "cocina@itq.ec", "password": "Cocina12345", "rol": "Cocina" }3

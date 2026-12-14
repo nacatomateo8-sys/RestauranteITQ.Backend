@@ -1,0 +1,49 @@
+@host = http://localhost:5153
+### ===== PASO 1: envía los 3 logins (cada uno debe dar 200) =====
+
+# @name loginAdmin
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{ "correo": "admin@itq.ec", "password": "Admin12345" }
+
+###
+
+# @name loginMesero
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{ "correo": "mesero@itq.ec", "password": "Mesero12345" }
+
+###
+
+# @name loginCocina
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{ "correo": "cocina@itq.ec", "password": "Cocina12345" }
+
+### ===== PASO 2: pruebas del reporte =====
+
+### 1. Administrador → 200
+GET {{host}}/reportes/dia?fecha=2026-11-26
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### 2. Mesero → 403
+GET {{host}}/reportes/dia?fecha=2026-11-26
+Authorization: Bearer {{loginMesero.response.body.$.token}}
+
+### 3. Cocina → 403
+GET {{host}}/reportes/dia?fecha=2026-11-26
+Authorization: Bearer {{loginCocina.response.body.$.token}}
+
+### 4. Sin token → 401
+GET {{host}}/reportes/dia?fecha=2026-11-26
+
+### 5. Fecha sin pedidos → 200 con ceros
+GET {{host}}/reportes/dia?fecha=2030-01-01
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### 6. Fecha incorrecta → 400
+GET {{host}}/reportes/dia?fecha=26-11-2026
+Authorization: Bearer {{loginAdmin.response.body.$.token}}

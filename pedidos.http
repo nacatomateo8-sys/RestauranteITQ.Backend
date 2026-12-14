@@ -1,0 +1,57 @@
+@host = http://localhost:5153
+@pedidoId = 1
+
+# @name loginAdmin
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{ "correo": "admin@itq.ec", "password": "Admin12345" }
+
+###
+# @name loginMesero
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{ "correo": "mesero@itq.ec", "password": "Mesero12345" }
+
+###
+# @name loginCocina
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{ "correo": "cocina@itq.ec", "password": "Cocina12345" }
+
+### Pedidos activos (200)
+GET {{host}}/pedidos/activos
+Authorization: Bearer {{loginMesero.response.body.$.token}}
+
+### 1. Mesero: Pendiente → Confirmado (200)
+PATCH {{host}}/pedidos/{{pedidoId}}/avanzar
+Authorization: Bearer {{loginMesero.response.body.$.token}}
+
+### 2. Mesero otra vez → 400 "Ahora le toca a: Cocina"
+PATCH {{host}}/pedidos/{{pedidoId}}/avanzar
+Authorization: Bearer {{loginMesero.response.body.$.token}}
+
+### 3. Cocina: Confirmado → EnPreparacion (200)
+PATCH {{host}}/pedidos/{{pedidoId}}/avanzar
+Authorization: Bearer {{loginCocina.response.body.$.token}}
+
+### 4. Cocina: EnPreparacion → Listo (200)
+PATCH {{host}}/pedidos/{{pedidoId}}/avanzar
+Authorization: Bearer {{loginCocina.response.body.$.token}}
+
+### 5. Mesero: Listo → Entregado (200)
+PATCH {{host}}/pedidos/{{pedidoId}}/avanzar
+Authorization: Bearer {{loginMesero.response.body.$.token}}
+
+### 6. Ya entregado → 400
+PATCH {{host}}/pedidos/{{pedidoId}}/avanzar
+Authorization: Bearer {{loginMesero.response.body.$.token}}
+
+### Inexistente → 404
+PATCH {{host}}/pedidos/99999/avanzar
+Authorization: Bearer {{loginMesero.response.body.$.token}}
+
+### Sin token → 401
+PATCH {{host}}/pedidos/{{pedidoId}}/avanzar
