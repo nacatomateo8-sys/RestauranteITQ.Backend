@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RestApi.Entidades;
 
 namespace RestApi.Datos;
@@ -19,6 +19,7 @@ public class PlatoRepositorio(RestauranteContext db) : IPlatoRepositorio
                 p.Descripcion,
                 p.Precio,
                 p.CategoriaId,
+                p.ImagenUrl,
                 Categoria = c.Nombre
             }).ToListAsync();
 
@@ -29,6 +30,7 @@ public class PlatoRepositorio(RestauranteContext db) : IPlatoRepositorio
             Descripcion = f.Descripcion ?? "",
             Precio = f.Precio,
             CategoriaId = f.CategoriaId,
+            ImagenUrl = f.ImagenUrl,
             Categoria = f.Categoria,
             Disponible = true
         }).ToList();
@@ -52,6 +54,7 @@ public class PlatoRepositorio(RestauranteContext db) : IPlatoRepositorio
             Descripcion = string.IsNullOrEmpty(p.Descripcion) ? null : p.Descripcion,
             Precio = p.Precio,
             CategoriaId = p.CategoriaId,
+            ImagenUrl = p.ImagenUrl,
             Disponible = true
         };
         db.Platos.Add(nuevo);
@@ -67,7 +70,8 @@ public class PlatoRepositorio(RestauranteContext db) : IPlatoRepositorio
                 .SetProperty(x => x.Nombre, p.Nombre)
                 .SetProperty(x => x.Descripcion, descripcion)
                 .SetProperty(x => x.Precio, p.Precio)
-                .SetProperty(x => x.CategoriaId, p.CategoriaId));
+                .SetProperty(x => x.CategoriaId, p.CategoriaId)
+                .SetProperty(x => x.ImagenUrl, p.ImagenUrl));
     }
 
     // Borrado lógico
