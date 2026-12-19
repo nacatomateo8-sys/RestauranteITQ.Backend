@@ -9,6 +9,28 @@ namespace Restaurante.Datos
             db.Mesas.AsNoTracking()
               .OrderBy(m => m.Numero).ToListAsync();
 
+        public Task<List<MesaDisponibilidadDto>> ObtenerDisponibilidadAsync() =>
+            db.Mesas.AsNoTracking()
+              .OrderBy(m => m.Numero)
+              .Select(m => new MesaDisponibilidadDto(
+                  m.Id,
+                  m.Numero,
+                  m.Estado == "Libre" &&
+                  !db.Pedidos.Any(p =>
+                      p.MesaId == m.Id &&
+                      p.Estado != "Entregado" &&
+                      p.Estado != "Cancelado")))
+              .ToListAsync();
+
+        public Task<bool> MesaDisponibleAsync(int numero) =>
+            db.Mesas.AsNoTracking().AnyAsync(m =>
+                m.Numero == numero &&
+                m.Estado == "Libre" &&
+                !db.Pedidos.Any(p =>
+                    p.MesaId == m.Id &&
+                    p.Estado != "Entregado" &&
+                    p.Estado != "Cancelado"));
+
         public Task<Mesa?> ObtenerPorIdAsync(int id) =>
             db.Mesas.FindAsync(id).AsTask();
 

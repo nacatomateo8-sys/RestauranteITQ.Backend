@@ -9,6 +9,9 @@ public class MesaServicio(IMesaRepositorio repo)
     public Task<List<Mesa>> ListarAsync() =>
         repo.ObtenerTodasAsync();
 
+    public Task<List<MesaDisponibilidadDto>> DisponibilidadAsync() =>
+        repo.ObtenerDisponibilidadAsync();
+
     public async Task<Mesa> ObtenerAsync(int id) =>
         await repo.ObtenerPorIdAsync(id)
         ?? throw new KeyNotFoundException(

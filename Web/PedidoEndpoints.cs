@@ -16,6 +16,15 @@ public static class PedidoEndpoints
                 return Results.Created($"/pedidos/{p.Id}", p);
             })).AllowAnonymous();
 
+        app.MapGet("/pedidos/{id:int}/seguimiento", (int id, PedidoServicio s) =>
+            Respuestas.Manejar(async () =>
+            {
+                var pedido = await s.ObtenerAsync(id);
+                return Results.Ok(new PedidoSeguimientoDto(
+                    pedido.Id, pedido.Mesa, pedido.Estado));
+            }))
+         .AllowAnonymous();
+
         var g = app.MapGroup("/pedidos").RequireAuthorization("Personal");
 
         g.MapGet("/activos", async (PedidoServicio s) =>

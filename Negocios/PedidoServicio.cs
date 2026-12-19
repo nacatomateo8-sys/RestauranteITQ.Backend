@@ -31,6 +31,9 @@ public class PedidoServicio(IPedidoRepositorio repo)
         var mesa = await repo.ObtenerMesaPorNumeroAsync(n.MesaNumero)
             ?? throw new KeyNotFoundException($"No existe la mesa {n.MesaNumero}.");  // 404
 
+        if (!await repo.MesaDisponibleAsync(n.MesaNumero))
+            throw new InvalidOperationException($"La mesa {n.MesaNumero} no está disponible.");
+
         // Si el mismo plato viene repetido, se suman las cantidades
         var items = n.Items
             .GroupBy(i => i.PlatoId)

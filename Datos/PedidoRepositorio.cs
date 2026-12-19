@@ -19,6 +19,15 @@ public class PedidoRepositorio(RestauranteContext db) : IPedidoRepositorio
     public Task<Mesa?> ObtenerMesaPorNumeroAsync(int numero) =>
         db.Mesas.AsNoTracking().FirstOrDefaultAsync(m => m.Numero == numero);
 
+    public Task<bool> MesaDisponibleAsync(int numero) =>
+        db.Mesas.AsNoTracking().AnyAsync(m =>
+            m.Numero == numero &&
+            m.Estado == "Libre" &&
+            !db.Pedidos.Any(p =>
+                p.MesaId == m.Id &&
+                p.Estado != "Entregado" &&
+                p.Estado != "Cancelado"));
+
     // El filtro global de Plato ya deja solo los Disponible = 1
     public Task<List<Plato>> ObtenerPlatosAsync(List<int> ids) =>
         db.Platos.AsNoTracking().Where(p => ids.Contains(p.Id)).ToListAsync();
