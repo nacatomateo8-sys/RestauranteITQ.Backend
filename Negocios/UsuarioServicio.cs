@@ -1,4 +1,4 @@
-﻿// Negocio/UsuarioServicio.cs
+// Negocio/UsuarioServicio.cs
 using RestApi.Datos;
 using RestApi.Entidades;
 using Restaurante.Entidades;
@@ -31,9 +31,9 @@ public class UsuarioServicio(IUsuarioRepositorio repo)
             throw new ArgumentException("El correo no es válido.");
         if (string.IsNullOrWhiteSpace(r.Password) || r.Password.Length < 8)
             throw new ArgumentException("La contraseña debe tener al menos 8 caracteres y no puede ser solo espacios.");
-        if (!Roles.Todos.Contains(r.Rol))
+        if (!Roles.Todos.Contains(r.Rol) && r.Rol != Roles.Cliente)
             throw new ArgumentException(
-                "Rol válido: Administrador, Mesero o Cocina.");
+                "Rol válido: Administrador, Mesero, Cocina o Cliente.");
 
         if (await repo.ExisteCorreoAsync(correo))
             throw new InvalidOperationException(
@@ -55,5 +55,3 @@ public class UsuarioServicio(IUsuarioRepositorio repo)
     private static UsuarioDtos ADto(Usuario u) =>
         new(u.Id, u.Nombre, u.Correo, u.Rol);
     }   // fin de UsuarioServicio
-
-
