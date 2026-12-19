@@ -15,6 +15,8 @@ namespace RestApi.Entidades
         public bool Disponible { get; set; }
         public string Categoria { get; set; } = "";
 
+        public string? ImagenUrl { get; set; }   // enlace http(s) o imagen subida (data:image/...)
+
 
 
         [JsonIgnore]
