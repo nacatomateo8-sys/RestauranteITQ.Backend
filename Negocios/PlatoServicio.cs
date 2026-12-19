@@ -1,4 +1,4 @@
-﻿namespace RestApi.Negocio;
+namespace RestApi.Negocio;
 
 using RestApi.Datos;
 using RestApi.Entidades;
@@ -52,6 +52,16 @@ public class PlatoServicio(IPlatoRepositorio repo, ICategoriaRepositorio categor
     {
         p.Nombre = (p.Nombre ?? "").Trim();
         p.Descripcion = (p.Descripcion ?? "").Trim();
+        p.ImagenUrl = string.IsNullOrWhiteSpace(p.ImagenUrl) ? null : p.ImagenUrl.Trim();
+        if (p.ImagenUrl is not null)
+        {
+            var valida = p.ImagenUrl.StartsWith("https://") || p.ImagenUrl.StartsWith("http://")
+                      || p.ImagenUrl.StartsWith("data:image/");
+            if (!valida)
+                throw new ArgumentException("La imagen debe ser un enlace http(s) o una imagen subida.");    // 400
+            if (p.ImagenUrl.Length > 500_000)
+                throw new ArgumentException("La imagen es demasiado grande.");                              // 400
+        }
 
         if (string.IsNullOrWhiteSpace(p.Nombre))
             throw new ArgumentException("El nombre del plato es obligatorio.");          // 400
