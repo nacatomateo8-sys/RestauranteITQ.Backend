@@ -8,3 +8,5 @@ public record LoginRespuesta(
     string Token,
     DateTime Expira,
     UsuarioDtos Usuario);
+// Lo que ENTRA al registrarse un cliente (el rol lo fija la API)
+public record RegistroCliente(string Nombre, string Correo, string Password);
