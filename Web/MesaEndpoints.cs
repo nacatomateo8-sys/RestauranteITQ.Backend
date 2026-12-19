@@ -13,6 +13,14 @@ public static class MesaEndpoints
         var g = app.MapGroup("/mesas")
            .RequireAuthorization("SoloAdmin");
 
+        app.MapGet("/mesas/disponibles", async (MesaServicio s) =>
+            Results.Ok(await s.DisponibilidadAsync()))
+         .AllowAnonymous();
+
+        app.MapGet("/mesas/{id:int}/qr-publico", (int id, MesaServicio s, IConfiguration cfg, HttpContext context) =>
+            GenerarQrAsync(id, s, cfg, context))
+         .AllowAnonymous();
+
         g.MapGet("", async (MesaServicio s) =>
             Results.Ok(await s.ListarAsync()));
 
@@ -42,18 +50,28 @@ public static class MesaEndpoints
                 return Results.NoContent();
             }));
         // dentro de MapMesaEndpoints
-        g.MapGet("/{id:int}/qr", (int id, MesaServicio s, IConfiguration cfg) =>
-            Respuestas.Manejar(async () =>
-            {
-                var mesa = await s.ObtenerAsync(id);            // 404 si no existe
-                var baseUrl = cfg["App:UrlMenu"] ?? "http://localhost:4200/menu";
-                var url = $"{baseUrl}?mesa={mesa.Numero}";
-
-                using var gen = new QRCodeGenerator();
-                using var datos = gen.CreateQrCode(url, QRCodeGenerator.ECCLevel.Q);
-                var png = new PngByteQRCode(datos).GetGraphic(10);
-
-                return Results.File(png, "image/png", $"mesa-{mesa.Numero}.png");
-            }));
+        g.MapGet("/{id:int}/qr", (int id, MesaServicio s, IConfiguration cfg, HttpContext context) =>
+            GenerarQrAsync(id, s, cfg, context));
     }
+
+    private static async Task<IResult> GenerarQrAsync(
+        int id,
+        MesaServicio servicio,
+        IConfiguration configuracion,
+        HttpContext context) =>
+        await Respuestas.Manejar(async () =>
+        {
+            var mesa = await servicio.ObtenerAsync(id);
+            var referer = context.Request.Headers.Referer.ToString();
+            var baseUrl = Uri.TryCreate(referer, UriKind.Absolute, out var uri)
+                ? $"{uri.GetLeftPart(UriPartial.Authority)}/menu"
+                : configuracion["App:UrlMenu"] ?? "http://localhost:4200/menu";
+            var url = $"{baseUrl}?mesa={mesa.Numero}";
+
+            using var generador = new QRCodeGenerator();
+            using var datos = generador.CreateQrCode(url, QRCodeGenerator.ECCLevel.Q);
+            var png = new PngByteQRCode(datos).GetGraphic(10);
+
+            return Results.File(png, "image/png", $"mesa-{mesa.Numero}.png");
+        });
 }

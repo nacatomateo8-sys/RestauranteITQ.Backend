@@ -9,6 +9,7 @@ public interface IPedidoRepositorio
     Task<PedidoDto?> ObtenerDtoAsync(int id);
     Task<Pedido?> ObtenerAsync(int id);
     Task<Mesa?> ObtenerMesaPorNumeroAsync(int numero);
+    Task<bool> MesaDisponibleAsync(int numero);
     Task<List<Plato>> ObtenerPlatosAsync(List<int> ids);
     Task<int> AgregarAsync(Pedido p);
     Task GuardarAsync();
