@@ -1,6 +1,6 @@
-﻿// AuthEndpoints.cs
 using RestApi.Entidades;
 using RestApi.Negocio;
+using Restaurante.Entidades;
 using System.Security.Claims;
 
 namespace RestApi.Web;
@@ -17,7 +17,8 @@ public static class AuthEndpoints
             await s.LoginAsync(r) is { } res
                 ? Results.Ok(res)
                 : Results.Unauthorized());
-        // REGISTRO: solo el administrador crea cuentas
+
+        // REGISTRO: solo el administrador crea cuentas del personal
         g.MapPost("/registro", (RegistroUsuario r, UsuarioServicio s) =>
             Respuestas.Manejar(async () =>
             {
@@ -25,6 +26,16 @@ public static class AuthEndpoints
                 return Results.Created($"/usuarios/{u.Id}", u);
             }))
          .RequireAuthorization("SoloAdmin");
+
+        // REGISTRO DE CLIENTES: público → 201 con el token. El rol siempre es Cliente.
+        g.MapPost("/registro-cliente", (RegistroCliente r, UsuarioServicio u, AuthServicio a) =>
+            Respuestas.Manejar(async () =>
+            {
+                await u.RegistrarAsync(new RegistroUsuario(r.Nombre, r.Correo, r.Password, Roles.Cliente));
+                var sesion = await a.LoginAsync(new LoginRequest(r.Correo, r.Password));
+                return Results.Created("/auth/yo", sesion);
+            }))
+         .AllowAnonymous();
 
         // YO: ¿quién soy según mi token?
         g.MapGet("/yo", (ClaimsPrincipal user) => Results.Ok(new
@@ -34,5 +45,5 @@ public static class AuthEndpoints
             rol = user.FindFirstValue("role")
         }))
          .RequireAuthorization();
-    }   // fin de MapAuthEndpoints
-}   // fin de AuthEndpoints
+    }
+}
